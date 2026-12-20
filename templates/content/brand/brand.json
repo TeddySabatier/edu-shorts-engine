@@ -1,0 +1,21 @@
+{
+  "name": "My brand (placeholder)",
+  "colors": {
+    "background": "#0F1117",
+    "surface": "#1A1D27",
+    "text": "#F5F6FA",
+    "muted": "#8A90A2",
+    "accent": "#FFB020",
+    "kinds": {
+      "client": "#4C8DFF",
+      "service": "#8B5CF6",
+      "database": "#22C55E",
+      "cache": "#F97316",
+      "queue": "#EAB308",
+      "external": "#94A3B8"
+    }
+  },
+  "fonts": { "heading": "Inter, Segoe UI, sans-serif", "body": "Inter, Segoe UI, sans-serif", "mono": "JetBrains Mono, Consolas, monospace" },
+  "motion": { "enterFrames": 12, "stagger": 4 },
+  "safeZone": { "top": 0.08, "bottom": 0.2, "left": 0.06, "right": 0.14 }
+}

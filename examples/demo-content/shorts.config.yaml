@@ -1,0 +1,13 @@
+# Content repo configuration (see engine docs/content-repo.md)
+channel:
+  name: Demo Channel
+brand: brand/brand.json
+youtube:
+  clientSecret: .secrets/client_secret.json   # never committed
+  token: .secrets/youtube-token.json          # never committed
+  uploadPrivacy: unlisted
+render: {}
+targets:
+  maxDurationSec: 35
+  minWords: 70
+  maxWords: 90

@@ -1,0 +1,40 @@
+specVersion: 1
+scenes:
+  - id: S1
+    lines: [L1]
+    component: HookTitle
+    props: { kicker: Cache-aside, title: Your database is slow }
+  - id: S2
+    lines: [L2]
+    component: KeyPoint
+    props: { text: The app loads the cache, emphasis: app }
+  - id: S3
+    lines: [L3]
+    component: Diagram
+    props:
+      nodes:
+        - { id: app, label: App, kind: client, col: 1, row: 0 }
+        - { id: cache, label: Cache, kind: cache, col: 0, row: 2 }
+        - { id: db, label: Database, kind: database, col: 2, row: 2 }
+      edges:
+        - { from: app, to: cache, label: check }
+        - { from: cache, to: app, label: miss }
+        - { from: app, to: db, label: read }
+        - { from: app, to: cache }
+      highlight: [cache]
+  - id: S4
+    lines: [L4]
+    component: KeyPoint
+    props: { text: "Write: update DB, delete cache", emphasis: delete }
+  - id: S5
+    lines: [L5]
+    component: KeyPoint
+    props: { text: First read always misses, emphasis: misses }
+  - id: S6
+    lines: [L6]
+    component: SourceCard
+    props: { source: systems-handbook, locator: 'ch. 5, § "Stale data"', claim: A TTL bounds stale data }
+  - id: S7
+    lines: [L7]
+    component: Outro
+    props: { next: Write-through }

@@ -1,0 +1,5 @@
+title: Cache-aside explained in 30 seconds
+description: How the cache-aside pattern handles reads, writes and stale data. Part 1 of Caching in 30 seconds.
+hashtags: ["#systemdesign", "#caching", "#softwarearchitecture"]
+playlist: Caching in 30 seconds
+pinnedComment: Simplified for 30 seconds; details below.

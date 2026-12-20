@@ -1,0 +1,14 @@
+# Content repo configuration. See the engine's docs/content-repo.md.
+channel:
+  name: My channel
+brand: brand/brand.json
+youtube:
+  clientSecret: .secrets/client_secret.json   # git-ignored, see docs/youtube-setup.md
+  token: .secrets/youtube-token.json          # git-ignored
+  uploadPrivacy: unlisted                     # final watch happens on the unlisted video
+render: {}
+  # browserExecutable: C:/Program Files/Google/Chrome/Application/chrome.exe   # if the render browser download is blocked
+targets:
+  maxDurationSec: 35
+  minWords: 70
+  maxWords: 90

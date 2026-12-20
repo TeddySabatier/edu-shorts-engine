@@ -1,0 +1,17 @@
+concepts:
+  - { id: cache, title: What a cache is, prerequisites: [] }
+  - { id: cache-aside, title: Cache-aside, prerequisites: [cache] }
+  - { id: write-through, title: Write-through, prerequisites: [cache] }
+episodes:
+  - id: "001"
+    slug: cache-aside
+    title: Cache-aside in 30 seconds
+    objective: After watching, you can describe how cache-aside handles a read miss.
+    concepts: [cache-aside]
+    prerequisites: []
+  - id: "002"
+    slug: write-through
+    title: Write-through in 30 seconds
+    objective: After watching, you can explain when write-through beats cache-aside.
+    concepts: [write-through]
+    prerequisites: ["001"]

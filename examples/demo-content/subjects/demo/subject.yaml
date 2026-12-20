@@ -1,0 +1,9 @@
+id: demo
+title: Caching basics (demo)
+audience: Developers who know what a database is but have never designed a cache
+goals:
+  - Choose a caching pattern for a read-heavy service and explain its trade-offs
+scope:
+  in: [cache-aside, write-through, invalidation, TTL]
+  out: [CDN caching, CPU caches]
+series: Caching in 30 seconds

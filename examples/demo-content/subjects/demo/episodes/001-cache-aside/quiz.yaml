@@ -1,0 +1,31 @@
+questions:
+  - id: Q1
+    fact: F1
+    bloom: remember
+    stem: In cache-aside, what happens on a read miss?
+    options:
+      - The application reads the database, then stores the item in the cache
+      - The cache reads the database by itself and returns the item
+      - The request fails and the client retries later
+    answer: 0
+    explanation: In cache-aside the application does the loading; the cache is passive.
+  - id: Q2
+    fact: F2
+    bloom: understand
+    stem: Why does cache-aside delete the cached entry after a database write?
+    options:
+      - To free memory for new entries
+      - So the next read loads the fresh value from the database
+      - Because caches cannot store updated values
+    answer: 1
+    explanation: Invalidation forces the next read to miss and reload the current value.
+  - id: Q3
+    fact: F3
+    bloom: apply
+    stem: A service restarts with an empty cache-aside cache. What do users notice first?
+    options:
+      - Nothing changes
+      - Stale data everywhere
+      - Slower responses until popular items are cached again
+    answer: 2
+    explanation: Every first read is a miss and pays the full database cost.

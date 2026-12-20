@@ -1,0 +1,8 @@
+lines:
+  - { id: L1, kind: hook, text: "Your database is slow. Here's the cache pattern that fixes most of it.", facts: [] }
+  - { id: L2, text: "Cache-aside: your application, not the cache, does the loading.", facts: [F1] }
+  - { id: L3, text: "On a read, check the cache. On a miss, read the database, then store the result.", facts: [F1] }
+  - { id: L4, text: "On a write, update the database, then delete the cached copy.", facts: [F2] }
+  - { id: L5, text: "The catch: every item's first read is a miss and pays the full database cost.", facts: [F3] }
+  - { id: L6, text: "Add a time to live so stale data can't survive forever.", facts: [F4] }
+  - { id: L7, kind: outro, text: "Follow for part two: write-through.", facts: [] }

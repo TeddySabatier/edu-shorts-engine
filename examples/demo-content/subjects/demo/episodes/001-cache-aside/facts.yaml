@@ -1,0 +1,33 @@
+facts:
+  - id: F1
+    statement: In cache-aside the application loads data itself; on a miss it reads the database, then writes the item into the cache.
+    sources:
+      - key: caching-notes
+        locator: ch. 2 "The Cache-Aside Pattern"
+        quote: On a miss it reads the item from the database, then writes it into the cache before returning it.
+      - key: systems-handbook
+        locator: ch. 5 "Caching Strategies"
+        quote: data is placed in the cache only after a miss, when the application has read it from the database.
+    simplifies: Ignores concurrent misses for the same key (thundering herd).
+  - id: F2
+    statement: On a write, the application updates the database and then invalidates the cached entry.
+    sources:
+      - key: caching-notes
+        locator: ch. 2, § "Writes and invalidation"
+        quote: the application updates the database and then invalidates the cached entry
+    simplifies: Ignores the race between a concurrent read and the invalidation.
+  - id: F3
+    statement: The first read of each item is a miss and pays the full database cost.
+    sources:
+      - key: caching-notes
+        locator: ch. 2, § "Trade-offs"
+        quote: the first read of every item is a miss and pays the full cost of the database call
+      - key: systems-handbook
+        locator: ch. 5 "Caching Strategies"
+        quote: each miss adds latency to that request
+  - id: F4
+    statement: A time to live on each entry bounds how long stale data can survive.
+    sources:
+      - key: systems-handbook
+        locator: ch. 5, § "Stale data"
+        quote: Setting a time to live on every entry bounds how long a stale value can survive

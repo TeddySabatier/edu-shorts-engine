@@ -1,0 +1,8 @@
+.secrets/
+library/books/
+library/index/
+**/audio/
+**/render/
+node_modules/
+.env*
+.cache/

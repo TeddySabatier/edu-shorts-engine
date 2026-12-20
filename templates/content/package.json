@@ -1,0 +1,7 @@
+{
+  "name": "my-shorts-content",
+  "private": true,
+  "type": "module",
+  "scripts": { "app": "shorts app", "status": "shorts status" },
+  "dependencies": { "edu-shorts-engine": "__ENGINE__" }
+}

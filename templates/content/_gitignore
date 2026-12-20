@@ -1,0 +1,9 @@
+# Never committed
+.secrets/
+.env*
+library/books/
+library/index/
+.cache/
+node_modules/
+# Re-creatable from the files (your recordings in audio/takes ARE committed)
+**/render/

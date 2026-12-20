@@ -1,0 +1,6 @@
+id: "001"
+slug: cache-aside
+subject: demo
+title: Cache-aside in 30 seconds
+objective: After watching, you can describe how cache-aside handles a read miss.
+series: { name: Caching in 30 seconds, number: 1 }

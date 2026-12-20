@@ -1,0 +1,9 @@
+node_modules/
+.cache/
+.secrets/
+.env*
+*.log
+examples/demo-content/library/books/
+examples/demo-content/library/index/
+examples/demo-content/**/render/
+examples/demo-content/**/gates.yaml

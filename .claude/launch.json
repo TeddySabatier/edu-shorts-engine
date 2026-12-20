@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "shorts-app",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["bin/shorts.mjs", "app", "--no-open", "--content", "examples/demo-content"],
+      "port": 4321
+    }
+  ]
+}
