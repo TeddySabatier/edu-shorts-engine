@@ -30,7 +30,7 @@ export function checkCanon(sd: SubjectDir): CheckResult {
     if (!s.isbn && !s.url) c.warn('reference', `"${s.title}" has no ISBN or URL`, s.key);
     if (!s.edition && !s.year) c.warn('reference', `"${s.title}" has no edition/year`, s.key);
     if (s.mode === 'auto') {
-      if (!s.file) c.error('readable', `"${s.title}" is mode auto but has no EPUB file`, s.key);
+      if (!s.file) c.error('readable', `"${s.title}" is mode auto but has no book file (EPUB or PDF)`, s.key);
       else if (!fs.existsSync(sd.content.p('library', 'books', s.file))) c.error('readable', `Book file missing: library/books/${s.file}`, s.key);
       else if (!isIngested(sd.content, s.key)) c.error('ingest', `Not prepared yet: run "shorts books ingest ${s.key}"`, s.key);
     } else c.review('manual', `"${s.title}" is manual: its quotes will be confirmed by you`, s.key);

@@ -80,7 +80,7 @@ export const CanonSource = z.object({
     practitioners: z.array(z.string()).default([]),
     lists: z.array(z.string()).default([]),
   }),
-  // 'auto' = DRM-free EPUB in library/books/<file>, quotes checked by code.
+  // 'auto' = DRM-free EPUB or copyable PDF in library/books/<file>, quotes checked by code.
   // 'manual' = you paste passages; quotes are confirmed by you at the facts gate.
   mode: z.enum(['auto', 'manual']).default('auto'),
   file: z.string().optional(),

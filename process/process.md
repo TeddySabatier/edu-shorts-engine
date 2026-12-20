@@ -17,8 +17,8 @@ Issue levels: **error** blocks · **warn** shown · **review** must be looked at
 | Stage | Output | Safeguards | Who |
 |---|---|---|---|
 | Charter | `subject.yaml` | schema complete | ✋ `charter` |
-| Book list | `canon.yaml` | each book has evidence of ≥ 2 of 3 kinds (university syllabi, practitioner recommendations, curated lists); edition/ISBN; readable source: DRM-free EPUB (`auto`, quotes checked by code) or `manual` (you paste passages); copy-protected files are refused, never unlocked | ✋ `canon` |
-| Book preparation | `library/index/` | `shorts books ingest`: EPUB → chapters → passages → local index, free, no AI | automatic |
+| Book list | `canon.yaml` | each book has evidence of ≥ 2 of 3 kinds (university syllabi, practitioner recommendations, curated lists); edition/ISBN; readable source: DRM-free EPUB or copyable PDF (`auto`, quotes checked by code) or `manual` (you paste passages); copy-protected EPUBs and copy-restricted or password-protected PDFs are refused, never unlocked | ✋ `canon` |
+| Book preparation | `library/index/` | `shorts books ingest`: EPUB or PDF → chapters (PDF bookmarks) → passages with page numbers (PDF) → local index, free, no AI; PDF running headers, page numbers and per-copy watermark lines are removed | automatic |
 | Landscape | `landscape.md` | links checked | you read |
 | Map | `map.yaml` | one objective per episode; prerequisites earlier; no cycles; numbered series | ✋ `map` |
 

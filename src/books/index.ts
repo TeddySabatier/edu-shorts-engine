@@ -1,12 +1,15 @@
 // Book preparation, done once per book, locally and for free:
-//  EPUB -> chapters as plain text -> passages -> local full-text index.
-// Copy-protected EPUBs are detected and refused (never unlocked): use mode "manual" for those.
+//  EPUB or PDF -> chapters as plain text -> passages -> local full-text index.
+// Copy-protected EPUBs and copy-restricted/password-protected PDFs are refused (never unlocked):
+// use mode "manual" for those.
 import fs from 'node:fs';
 import path from 'node:path';
 import JSZip from 'jszip';
 import { parse } from 'node-html-parser';
 import MiniSearch from 'minisearch';
 import type { Content } from '../core/content.ts';
+import { readPdf, PAGE_MARK_RE } from './pdf.ts';
+export { PdfProtectedError } from './pdf.ts';
 
 export interface Chapter {
   n: number;
@@ -19,13 +22,17 @@ export interface Passage {
   chapterTitle: string;
   section: string;
   para: number;
+  /** Printed page label (PDF only) where the passage starts. */
+  page?: string;
   text: string;
 }
 export interface BookMeta {
   key: string;
   file: string;
   title?: string;
-  chapters: { n: number; title: string; words: number }[];
+  format: 'epub' | 'pdf';
+  pages?: number;
+  chapters: { n: number; title: string; words: number; firstPage?: string }[];
   words: number;
   ingestedAt: string;
 }
@@ -73,13 +80,21 @@ function toPassages(chapters: Chapter[]): Passage[] {
     let section = ch.title;
     let buf: string[] = [];
     let para = 0;
+    let page: string | undefined;
+    let bufPage: string | undefined;
     const flush = () => {
       if (!buf.length) return;
       para++;
-      out.push({ id: `${ch.n}.${para}`, chapter: ch.n, chapterTitle: ch.title, section, para, text: buf.join('\n') });
+      out.push({ id: `${ch.n}.${para}`, chapter: ch.n, chapterTitle: ch.title, section, para, ...(bufPage ? { page: bufPage } : {}), text: buf.join('\n') });
       buf = [];
     };
     for (const line of ch.text.split('\n').map((l) => l.trim()).filter(Boolean)) {
+      const mark = PAGE_MARK_RE.exec(line);
+      if (mark) {
+        page = mark[1];
+        continue;
+      }
+      if (!buf.length) bufPage = page;
       const isHeading = line.length < 80 && !/[.:;,?!]$/.test(line) && line.split(' ').length <= 10;
       if (isHeading) {
         flush();
@@ -96,8 +111,13 @@ function toPassages(chapters: Chapter[]): Passage[] {
 
 export async function ingestBook(content: Content, key: string, file: string): Promise<BookMeta> {
   const abs = path.isAbsolute(file) ? file : path.join(content.booksDir(), file);
-  const { title, chapters } = await readEpub(abs);
-  const passages = toPassages(chapters);
+  const isPdf = /\.pdf$/i.test(abs);
+  const book = isPdf ? await readPdf(abs) : { ...(await readEpub(abs)), pages: undefined };
+  const passages = toPassages(book.chapters);
+  // Page markers only serve toPassages: the saved chapter text (used by the quote check) has none.
+  const firstPage = (c: Chapter) => c.text.split('\n').map((l) => PAGE_MARK_RE.exec(l)?.[1]).find(Boolean);
+  const chapters = book.chapters.map((c) => ({ ...c, firstPage: firstPage(c), text: c.text.split('\n').filter((l) => !PAGE_MARK_RE.test(l)).join('\n') }));
+  const title = book.title;
   const dir = content.indexDir(key);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'chapters.json'), JSON.stringify(chapters));
@@ -106,7 +126,9 @@ export async function ingestBook(content: Content, key: string, file: string): P
     key,
     file: path.relative(content.root, abs),
     title,
-    chapters: chapters.map((c) => ({ n: c.n, title: c.title, words: c.text.split(/\s+/).length })),
+    format: isPdf ? 'pdf' : 'epub',
+    ...(book.pages ? { pages: book.pages } : {}),
+    chapters: chapters.map((c) => ({ n: c.n, title: c.title, words: c.text.split(/\s+/).length, ...(c.firstPage ? { firstPage: c.firstPage } : {}) })),
     words: chapters.reduce((s, c) => s + c.text.split(/\s+/).length, 0),
     ingestedAt: new Date().toISOString(),
   };
@@ -138,12 +160,13 @@ export function searchBooks(content: Content, keys: string[], query: string, lim
     .slice(0, limit)
     .map((r) => {
       const p = byId.get(r.id as string)!;
-      return { ...p, score: Math.round(r.score * 10) / 10, locator: `ch. ${p.chapter} "${p.chapterTitle}", § "${p.section}"` };
+      return { ...p, score: Math.round(r.score * 10) / 10, locator: `"${p.chapterTitle}", § "${p.section}"${p.page ? `, p. ${p.page}` : ''}` };
     });
 }
 
 export function normalize(s: string) {
   return s
+    .normalize('NFKC') // ligatures (ﬁ, ﬂ) from PDFs
     .toLowerCase()
     .replace(/[\u2018\u2019\u201a\u201b\u2032]/g, "'")
     .replace(/[\u201c\u201d\u201e\u2033]/g, '"')
@@ -158,16 +181,19 @@ let cache = new Map<string, string>();
 function fullText(content: Content, key: string) {
   if (!cache.has(key)) {
     const ch: Chapter[] = JSON.parse(fs.readFileSync(path.join(content.indexDir(key), 'chapters.json'), 'utf8'));
-    cache.set(key, normalize(ch.map((c) => c.text).join('\n')));
+    cache.set(key, compact(ch.map((c) => c.text).join('\n')));
   }
   return cache.get(key)!;
 }
+
+/** Normalized text without spaces: tolerant of PDF line breaks, split words and broken hyphens. */
+const compact = (s: string) => normalize(s).replace(/ /g, '');
 
 /** Plain-code quote check: every part of the quote (split on …) must appear, in order, in the book. */
 export function quoteFound(content: Content, key: string, quote: string): boolean {
   const text = fullText(content, key);
   let from = 0;
-  for (const part of quote.split(/\.\.\.|…|\[\.\.\.\]/).map(normalize).filter((p) => p.length > 0)) {
+  for (const part of quote.split(/\.\.\.|…|\[\.\.\.\]/).map(compact).filter((p) => p.length > 0)) {
     const at = text.indexOf(part, from);
     if (at < 0) return false;
     from = at + part.length;

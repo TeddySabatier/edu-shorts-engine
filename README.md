@@ -28,6 +28,7 @@ Try the demo (made-up books):
 ```bash
 cd examples/demo-content
 npx tsx ../../scripts/make-demo-epub.ts library/books
+npx tsx ../../scripts/make-demo-pdf.ts library/books
 node ../../bin/shorts.mjs books ingest
 node ../../bin/shorts.mjs status
 ```
